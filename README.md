@@ -87,35 +87,161 @@ HttpOnly-cookie sessions with in-memory access tokens.
 
 ---
 
-## Quick start (local development)
+## How to run it
 
-Prerequisites: Docker, Python 3.14, Node 22+.
+There are two ways to run the project:
+
+| Option | When to use it | URL |
+|---|---|---|
+| **A. Local development** (infra in Docker, backend and frontend on your machine) | Day-to-day coding, hot reload, running tests | <http://localhost:5173> |
+| **B. Everything in Docker** | Quick demo, production-like setup | <http://localhost:8080> |
+
+### Prerequisites
+
+| Tool | Version | Check with |
+|---|---|---|
+| Docker Desktop (with Compose) | recent | `docker compose version` |
+| Python | 3.12+ (developed on 3.14) | `python --version` |
+| Node.js + npm | 22+ (the Docker image uses Node 24) | `node --version` |
+| Google Chrome | any recent | only needed for the Playwright E2E tests |
+
+### Step 1: Create your `.env` (both options)
+
+The backend reads `.env` from the **repository root** (and from `backend/.env` if present).
 
 ```bash
-cp .env.example .env            # then set JWT_SECRET_KEY and POSTGRES_PASSWORD (+ DATABASE_URL)
+cp .env.example .env          # Windows PowerShell: Copy-Item .env.example .env
+```
+
+Then edit `.env`:
+
+1. Choose a database password and put the **same** value in `POSTGRES_PASSWORD` and inside `DATABASE_URL`.
+2. Generate a JWT secret and paste it into `JWT_SECRET_KEY`:
+   ```bash
+   python -c "import secrets; print(secrets.token_urlsafe(64))"
+   ```
+3. Optional in development, **required** in production: generate a Fernet key for `MFA_ENCRYPTION_KEY`
+   (run this after installing the backend requirements in Step 3):
+   ```bash
+   python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"
+   ```
+
+Never commit `.env`. It is already in `.gitignore`.
+
+---
+
+### Option A: Local development
+
+#### Step 2: Start PostgreSQL, Redis and Mailpit
+
+From the repository root:
+
+```bash
 docker compose up -d postgres redis mailpit
-
-# backend
-python -m venv .venv && . .venv/Scripts/activate      # Windows; use .venv/bin/activate elsewhere
-pip install -r backend/requirements.txt -r backend/requirements-dev.txt
-cd backend && alembic upgrade head
-uvicorn app.main:app --reload --port 8000
-
-# frontend (new terminal)
-cd frontend && npm install && npm run dev               # http://localhost:5173
+docker compose ps                 # wait until postgres and redis show "healthy"
 ```
 
-- **Mailpit** at <http://localhost:8025> captures every email (verification, reset, invitations).
-- API docs at <http://localhost:8000/docs> (disabled when `APP_ENV=production`).
-- Vite proxies `/api` to the backend, so the browser sees a single origin.
+| Service | Address on your machine |
+|---|---|
+| PostgreSQL | `localhost:5433` (note: **5433**, not 5432) |
+| Redis | `localhost:6379` |
+| Mailpit SMTP / web UI | `localhost:1025` / <http://localhost:8025> |
 
-### Everything in containers
+#### Step 3: Run the backend (FastAPI)
+
+Create the virtual environment **in the repository root** and install the dependencies:
+
+```powershell
+# Windows (PowerShell)
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r backend/requirements-dev.txt
+```
 
 ```bash
-docker compose --profile app up -d --build             # UI on http://localhost:8080
+# macOS / Linux (or Git Bash on Windows: source .venv/Scripts/activate)
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r backend/requirements-dev.txt
 ```
 
-The backend container runs migrations on start (`RUN_MIGRATIONS=true`). nginx serves the SPA and proxies `/api`.
+`requirements-dev.txt` includes `requirements.txt` plus pytest, httpx, ruff and bandit. For
+runtime only, `pip install -r backend/requirements.txt` is enough.
+
+Apply the database migrations and start the API. **Run both commands from `backend/`**, because
+the app is imported as `app.main`:
+
+```bash
+cd backend
+alembic upgrade head                          # creates tables, permission seed and RLS policies
+uvicorn app.main:app --reload --port 8000
+```
+
+Check that it's up:
+
+| URL | Expected |
+|---|---|
+| <http://localhost:8000/health/ready> | `{"status":"ready","checks":{"database":true,"redis":true}}` (HTTP 503 with `"not_ready"` if either is down) |
+| <http://localhost:8000/docs> | Swagger UI (disabled when `APP_ENV=production`) |
+
+#### Step 4: Run the frontend (React + Vite)
+
+In a **second terminal**:
+
+```bash
+cd frontend
+npm install                 # first time only (or `npm ci` for an exact lockfile install)
+npm run dev                 # http://localhost:5173
+```
+
+Vite proxies `/api` and `/health` to `http://localhost:8000`, so the browser sees one origin and
+the HttpOnly refresh cookie works without any CORS setup. To point it at a different backend, set
+`VITE_API_PROXY_TARGET` before `npm run dev`.
+
+#### Step 5: Try it
+
+1. Open <http://localhost:5173> and click **Create account**.
+2. Open Mailpit at <http://localhost:8025> and click the verification link in the email.
+3. Sign in. You are the Admin of your new organisation.
+4. Invite a second email from **Members**; the invitation email also arrives in Mailpit.
+
+#### Stopping
+
+- Backend and frontend: `Ctrl+C` in their terminals.
+- Infrastructure: `docker compose stop` (keeps data) or `docker compose down` (removes the containers but keeps the volumes).
+- `docker compose down -v` **deletes the database and Redis data**. Use it only if you want a clean slate.
+
+---
+
+### Option B: Everything in Docker
+
+After Step 1:
+
+```bash
+docker compose --profile app up -d --build
+```
+
+- UI: <http://localhost:8080>. Nginx serves the built SPA and proxies `/api` to the backend.
+- API: <http://localhost:8000> · Mailpit: <http://localhost:8025>
+- The backend container runs `alembic upgrade head` on start (`RUN_MIGRATIONS=true`) and runs as a non-root user.
+- Compose overrides `DATABASE_URL`, `REDIS_URL`, `SMTP_HOST`, `FRONTEND_URL` and `CORS_ORIGINS`
+  to use the container network, so your `.env` values for those don't matter here.
+- Logs: `docker compose logs -f backend` · Stop: `docker compose --profile app down`
+
+---
+
+### Troubleshooting
+
+| Symptom | Likely cause and fix |
+|---|---|
+| `ModuleNotFoundError: No module named 'app'` | You ran `uvicorn` or `alembic` outside `backend/`. Run `cd backend` first |
+| `connection refused` on port 5433 | Postgres isn't running or isn't healthy yet: `docker compose ps` |
+| `password authentication failed` | `POSTGRES_PASSWORD` and the password in `DATABASE_URL` differ. If you changed it after the first start, the old volume still has the old password: `docker compose down -v` (deletes data) and start again |
+| `/health/ready` shows `"redis": false` | Redis isn't running. In development the API still works but rate limits and token revocation are skipped |
+| No email arrives | Check `EMAIL_BACKEND=smtp`, `SMTP_HOST=localhost`, `SMTP_PORT=1025`, and look in Mailpit at <http://localhost:8025> |
+| Port 5173 already in use | Vite uses `strictPort`. Stop the other process using that port |
+| `Activate.ps1 cannot be loaded` (PowerShell) | Run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once, or use Git Bash |
+| Signed out after every page reload | Open the app on the same host the backend expects (`localhost:5173`), not a different hostname, so the cookie is sent
 
 ---
 
@@ -158,7 +284,35 @@ The app refuses to start in production with a weak JWT secret, no MFA key, or in
 
 ## Documentation
 
-- [Architecture](docs/ARCHITECTURE.md)
+### Read it online
+
+**[Open the documentation site](https://claude.ai/artifact/ChiV3dpZKqxayiU39y7nge)**: every document below in one
+browsable page, with an architecture overview, a suggested reading order, full-text search across all docs, and
+an "On this page" sidebar. It has the same content as the Markdown files in `docs/`.
+
+> The site shows the docs as they were when it was created. If a Markdown file is newer, the file is the
+> source of truth.
+
+### Read it in the repository
+
+Start here:
+- **[Complete project learning guide](docs/COMPLETE_PROJECT_LEARNING_GUIDE.md)**: 35 chapters, from beginner to interview-ready
+
+Deep dives:
+- [Architecture deep dive](docs/ARCHITECTURE_DEEP_DIVE.md)
+- [Database schema explained](docs/DATABASE_SCHEMA_EXPLAINED.md)
+- [Authentication flows](docs/AUTHENTICATION_FLOW.md)
+- [Authorization and RBAC](docs/AUTHORIZATION_AND_RBAC.md)
+- [Multi-tenant security](docs/MULTI_TENANT_SECURITY.md)
+- [Frontend architecture](docs/FRONTEND_ARCHITECTURE.md)
+- [Testing and deployment](docs/TESTING_AND_DEPLOYMENT.md)
+
+Practise:
+- [Interview preparation](docs/INTERVIEW_PREPARATION.md)
+- [Glossary](docs/GLOSSARY.md)
+
+Reference:
+- [Architecture summary](docs/ARCHITECTURE.md)
 - [API reference](docs/API.md)
 - [Security model](docs/SECURITY.md)
 - [Testing guide](docs/TESTING.md)
