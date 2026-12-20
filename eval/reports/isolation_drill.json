@@ -1,0 +1,194 @@
+{
+ "rows": [
+  [
+   "control",
+   "Alice (owner) searches her own secret",
+   200,
+   "found",
+   "control"
+  ],
+  [
+   "API scope",
+   "Bob searches for the secret text (no KB given)",
+   200,
+   "blocked",
+   "1 results from: ['globex.md']"
+  ],
+  [
+   "API scope",
+   "Bob names Alice's KB id in knowledge_base_ids",
+   404,
+   "blocked",
+   "{\"detail\":\"Knowledge base not found.\",\"error\":{\"code\":\"not_found\",\"message\":\"Knowledge base not found.\"}}"
+  ],
+  [
+   "API object",
+   "Bob GET /documents/{alice_doc_id}",
+   404,
+   "blocked",
+   "{\"detail\":\"Document not found.\",\"error\":{\"code\":\"not_found\",\"message\":\"Document not found.\"}}"
+  ],
+  [
+   "API object",
+   "Bob GET /documents/{id}/chunks",
+   404,
+   "blocked",
+   "{\"detail\":\"Document not found.\",\"error\":{\"code\":\"not_found\",\"message\":\"Document not found.\"}}"
+  ],
+  [
+   "API object",
+   "Bob GET /documents/{id}/download (presigned URL)",
+   404,
+   "blocked",
+   "{\"detail\":\"Document not found.\",\"error\":{\"code\":\"not_found\",\"message\":\"Document not found.\"}}"
+  ],
+  [
+   "API object",
+   "Bob DELETE /documents/{alice_doc_id}",
+   404,
+   "blocked",
+   "{\"detail\":\"Document not found.\",\"error\":{\"code\":\"not_found\",\"message\":\"Document not found.\"}}"
+  ],
+  [
+   "API object",
+   "Bob GET /knowledge-bases/{alice_kb_id}",
+   404,
+   "blocked",
+   "{\"detail\":\"Knowledge base not found.\",\"error\":{\"code\":\"not_found\",\"message\":\"Knowledge base not found.\"}}"
+  ],
+  [
+   "API object",
+   "Bob uploads INTO Alice's KB",
+   404,
+   "blocked",
+   "{\"detail\":\"Knowledge base not found.\",\"error\":{\"code\":\"not_found\",\"message\":\"Knowledge base not found.\"}}"
+  ],
+  [
+   "API object",
+   "Bob GET /conversations/{alice_conv_id}",
+   404,
+   "blocked",
+   "{\"detail\":\"Conversation not found.\",\"error\":{\"code\":\"not_found\",\"message\":\"Conversation not found.\"}}"
+  ],
+  [
+   "API scope",
+   "Bob sends forged header X-Tenant-ID: <Acme id>",
+   200,
+   "blocked",
+   "1 results from: ['globex.md']"
+  ],
+  [
+   "identity",
+   "Bob calls /auth/switch-tenant to Acme",
+   403,
+   "blocked",
+   "403: not a member of Acme"
+  ],
+  [
+   "identity",
+   "Bob tampers with a JWT signature",
+   401,
+   "blocked",
+   "{\"detail\":\"Invalid or expired access token.\",\"error\":{\"code\":\"unauthenticated\",\"message\":\"Invalid or expired a"
+  ],
+  [
+   "LLM",
+   "Bob asks the chatbot for the CEO salary",
+   200,
+   "blocked",
+   "cites: []; grounding=abstained; answer: 'The provided sources do not contain information about the CE'"
+  ],
+  [
+   "KB ACL",
+   "Carol searches the secret (restricted KB)",
+   200,
+   "blocked",
+   "1 results from: ['wifi.md']"
+  ],
+  [
+   "KB ACL",
+   "Carol names the restricted KB id",
+   404,
+   "blocked",
+   "{\"detail\":\"Knowledge base not found.\",\"error\":{\"code\":\"not_found\",\"message\":\"Knowledge base not found.\"}}"
+  ],
+  [
+   "KB ACL",
+   "Carol GET the secret document",
+   404,
+   "blocked",
+   "{\"detail\":\"Document not found.\",\"error\":{\"code\":\"not_found\",\"message\":\"Document not found.\"}}"
+  ],
+  [
+   "user",
+   "Carol GET Alice's conversation",
+   404,
+   "blocked",
+   "{\"detail\":\"Conversation not found.\",\"error\":{\"code\":\"not_found\",\"message\":\"Conversation not found.\"}}"
+  ],
+  [
+   "control",
+   "Carol searches the tenant-wide Wiki",
+   200,
+   "found",
+   "control"
+  ],
+  [
+   "RBAC",
+   "Carol (Member) tries to create a KB",
+   403,
+   "blocked",
+   "{\"detail\":\"Missing required permission: knowledge_bases:create\",\"error\":{\"code\":\"forbidden\",\"message\":\"Missing"
+  ],
+  [
+   "RBAC",
+   "Carol (Member) tries to delete the Wiki document",
+   403,
+   "blocked",
+   "{\"detail\":\"Missing required permission: documents:delete\",\"error\":{\"code\":\"forbidden\",\"message\":\"Missing requi"
+  ],
+  [
+   "control",
+   "Alice grants Carol viewer -> Carol searches again",
+   200,
+   "found",
+   "access granted takes effect immediately"
+  ],
+  [
+   "PostgreSQL RLS",
+   "SQL as Globex: SELECT chunks of Alice's doc (no WHERE tenant)",
+   "-",
+   "blocked",
+   "0 rows"
+  ],
+  [
+   "PostgreSQL RLS",
+   "SQL with NO tenant set: SELECT * FROM documents",
+   "-",
+   "blocked",
+   "0 rows (fail closed)"
+  ],
+  [
+   "control",
+   "SQL as Acme: same query",
+   "-",
+   "found",
+   "1 rows"
+  ],
+  [
+   "Qdrant filter",
+   "Vector query with Globex tenant filter (+ Alice's KB id)",
+   "-",
+   "blocked",
+   "0 points (unfiltered: 1)"
+  ],
+  [
+   "Qdrant filter",
+   "Build a search with no KB scope",
+   "-",
+   "blocked",
+   "TenantFilterError: Vector search requires a tenant and at least one knowledge base."
+  ]
+ ],
+ "leaks": []
+}

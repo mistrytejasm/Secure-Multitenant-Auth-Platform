@@ -4,6 +4,7 @@ import asyncio
 
 from app.core.config import settings
 from app.services import email_service
+from app.services.rbac_service import PERMISSION_CATALOG
 from tests.helpers import API, PASSWORD, last_email_token, login, register, signup
 
 
@@ -29,7 +30,7 @@ async def test_registration_creates_tenant_admin_and_hashed_token(client, db_exe
         "ON m.role_id=r.id JOIN users u ON u.id=m.user_id WHERE u.email=:e",
         e=email,
     )
-    assert perms[0][0] == 17  # Admin holds the whole catalog
+    assert perms[0][0] == len(PERMISSION_CATALOG)  # Admin holds the whole catalog
 
 
 async def test_registration_validation_and_duplicates(client):

@@ -31,9 +31,28 @@ PERMISSION_CATALOG: list[tuple[str, str]] = [
     ("audit_logs:read", "View tenant audit logs"),
     ("api_keys:create", "Create API keys"),
     ("api_keys:revoke", "Revoke API keys"),
+    # RAG platform
+    ("knowledge_bases:read", "View and search knowledge bases"),
+    ("knowledge_bases:create", "Create knowledge bases"),
+    ("knowledge_bases:manage", "Manage any knowledge base (settings, members, delete)"),
+    ("documents:read", "View documents and processing status"),
+    ("documents:upload", "Upload documents"),
+    ("documents:delete", "Delete documents"),
+    ("chat:use", "Ask questions over knowledge bases"),
+    ("usage:read", "View tenant usage, tokens and quotas"),
 ]
 ALL_PERMISSION_CODES = frozenset(code for code, _ in PERMISSION_CATALOG)
-MEMBER_PERMISSIONS = frozenset({"users:read", "roles:read", "memberships:read", "settings:read"})
+MEMBER_PERMISSIONS = frozenset(
+    {
+        "users:read",
+        "roles:read",
+        "memberships:read",
+        "settings:read",
+        "knowledge_bases:read",
+        "documents:read",
+        "chat:use",
+    }
+)
 
 
 async def ensure_permissions_seeded(db: AsyncSession) -> dict[str, Permission]:

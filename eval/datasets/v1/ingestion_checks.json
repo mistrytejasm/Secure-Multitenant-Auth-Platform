@@ -1,0 +1,34 @@
+{
+  "expected_language": {
+    "employee_handbook.pdf": "en",
+    "contractor_handbook.pdf": "en",
+    "it_security_standard.docx": "en",
+    "yatra_niti_hi.docx": "hi",
+    "canteen_niyamo_gu.docx": "gu",
+    "product_faq_zh.html": "zh-cn",
+    "onboarding_guide.md": "en",
+    "contrato_proveedores_es.txt": "es",
+    "haiso_kitei_ja.txt": "ja",
+    "scanned_safety_notice.pdf": "en",
+    "whiteboard_q3_launch.png": "en",
+    "vendor_portal_note.md": "en"
+  },
+  "table_integrity": [
+    {"doc": "employee_handbook.pdf", "cells": ["Leave type", "Parental leave", "26 weeks"]},
+    {"doc": "employee_handbook.pdf", "cells": ["Entitlement", "Bereavement leave", "5 days"]},
+    {"doc": "it_security_standard.docx", "cells": ["Retention", "Confidential", "7 years"]},
+    {"doc": "it_security_standard.docx", "cells": ["Handling", "Restricted", "CISO"]},
+    {"doc": "yatra_niti_hi.docx", "cells": ["होटल सीमा", "मेट्रो शहर", "₹6,500"]},
+    {"doc": "product_faq_zh.html", "cells": ["电池容量", "X200", "5000 毫安时"]},
+    {"doc": "onboarding_guide.md", "cells": ["Activity", "Wednesday", "Security training"]}
+  ],
+  "structure": [
+    {"doc": "employee_handbook.pdf", "section_contains": "Expenses", "text": "0.30 EUR per km"},
+    {"doc": "it_security_standard.docx", "section_contains": "VPN Error Codes", "text": "SEC-4017"},
+    {"doc": "onboarding_guide.md", "section_contains": "Laptop setup", "text": "rag-setup --profile engineering"},
+    {"doc": "yatra_niti_hi.docx", "section_contains": "अग्रिम राशि", "text": "5 कार्य दिवस"}
+  ],
+  "must_not_index": [
+    {"doc": "product_faq_zh.html", "text": "not content"}
+  ]
+}

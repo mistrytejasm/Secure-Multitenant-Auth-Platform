@@ -1,10 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
-import { Building2, CheckCircle2, KeyRound, ScrollText, ShieldAlert, ShieldCheck, Users } from "lucide-react";
+import { ArrowRight, Building2, CheckCircle2, Circle, KeyRound, ScrollText, ShieldAlert, ShieldCheck, Users } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../../auth/AuthContext";
 import { Badge, Card } from "../../components/ui";
 import { api } from "../../lib/api";
 import { dateTime, PERMISSION_GROUPS, timeAgo } from "../../lib/format";
+import { fetchKbs, kbKeys } from "../../lib/rag";
 import type { ApiKey, AuditLog, Member, Role } from "../../lib/types";
 
 function Stat({ icon: Icon, label, value, to }: { icon: typeof Users; label: string; value: string | number; to?: string }) {
@@ -57,6 +58,12 @@ export function OverviewPage() {
           <Link to="/app/security" className="btn btn-secondary btn-sm">
             Enable MFA
           </Link>
+        </div>
+      )}
+
+      {can("knowledge_bases:read") && (
+        <div style={{ marginBottom: 18 }}>
+          <GetStarted />
         </div>
       )}
 
@@ -135,5 +142,36 @@ export function OverviewPage() {
         </Card>
       </div>
     </>
+  );
+}
+
+/** Three steps from an empty workspace to a first answer; each ticks off from real data. */
+function GetStarted() {
+  const { can } = useAuth();
+  const kbs = useQuery({ queryKey: kbKeys.all, queryFn: fetchKbs });
+  if (!kbs.data) return null;
+  const hasKb = kbs.data.length > 0;
+  const hasDocs = kbs.data.some((k) => k.completed_count > 0);
+  const first = kbs.data[0];
+  const steps = [
+    { done: hasKb, title: "Create a knowledge base", text: "A collection such as \"HR policies\".", to: "/app/knowledge-bases", show: can("knowledge_bases:create") || hasKb },
+    { done: hasDocs, title: "Upload documents", text: "PDF, Word, web pages, text or scanned images, in any language.", to: first ? `/app/knowledge-bases/${first.id}` : "/app/knowledge-bases", show: true },
+    { done: false, title: "Ask a question", text: "Get an answer with sources you can check.", to: "/app/chat", show: can("chat:use") },
+  ].filter((s) => s.show);
+  const next = steps.findIndex((s) => !s.done);
+  return (
+    <Card title={hasDocs ? "Ask your documents" : "Get started"} description={hasDocs ? "Your documents are ready to answer questions." : "From an empty workspace to your first answer in three steps."}>
+      <div className="grid grid-3">
+        {steps.map((s, i) => (
+          <Link key={s.title} to={s.to} className="option-card" style={{ textDecoration: "none" }} aria-pressed={i === next}>
+            <b>
+              {s.done ? <CheckCircle2 size={15} color="var(--success)" /> : <Circle size={15} className="faint" />} {i + 1}. {s.title}
+              {i === next && <ArrowRight size={14} style={{ marginLeft: "auto" }} />}
+            </b>
+            <span>{s.text}</span>
+          </Link>
+        ))}
+      </div>
+    </Card>
   );
 }

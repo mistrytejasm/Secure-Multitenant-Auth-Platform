@@ -286,12 +286,8 @@ The app refuses to start in production with a weak JWT secret, no MFA key, or in
 
 ### Read it online
 
-**[Open the documentation site](https://claude.ai/artifact/ChiV3dpZKqxayiU39y7nge)**: every document below in one
-browsable page, with an architecture overview, a suggested reading order, full-text search across all docs, and
-an "On this page" sidebar. It has the same content as the Markdown files in `docs/`.
-
-> The site shows the docs as they were when it was created. If a Markdown file is newer, the file is the
-> source of truth.
+Every document lives as Markdown in [`docs/`](docs/), with ASCII diagrams, tables and code. GitHub renders
+them directly. `docs/tools/md_to_artifact.py` turns any of them into a single self-contained HTML page.
 
 ### Read it in the repository
 

@@ -2,6 +2,11 @@ import { Navigate, Route, Routes } from "react-router-dom";
 import { GuestOnly, RequireAuth, RequirePermission } from "./auth/guards";
 import { AppLayout } from "./components/layout/AppLayout";
 import { ApiKeysPage } from "./pages/app/ApiKeysPage";
+import { ChatPage } from "./pages/app/ChatPage";
+import { KnowledgeBasePage } from "./pages/app/KnowledgeBasePage";
+import { KnowledgeBasesPage } from "./pages/app/KnowledgeBasesPage";
+import { SearchPage } from "./pages/app/SearchPage";
+import { UsagePage } from "./pages/app/UsagePage";
 import { AuditLogsPage } from "./pages/app/AuditLogsPage";
 import { MembersPage } from "./pages/app/MembersPage";
 import { OverviewPage } from "./pages/app/OverviewPage";
@@ -27,6 +32,11 @@ export default function App() {
 
       <Route path="/app" element={<RequireAuth><AppLayout /></RequireAuth>}>
         <Route index element={<OverviewPage />} />
+        <Route path="chat" element={<RequirePermission permission="chat:use"><ChatPage /></RequirePermission>} />
+        <Route path="knowledge-bases" element={<RequirePermission permission="knowledge_bases:read"><KnowledgeBasesPage /></RequirePermission>} />
+        <Route path="knowledge-bases/:kbId" element={<RequirePermission permission="knowledge_bases:read"><KnowledgeBasePage /></RequirePermission>} />
+        <Route path="search" element={<RequirePermission permission="chat:use"><SearchPage /></RequirePermission>} />
+        <Route path="usage" element={<RequirePermission permission="usage:read"><UsagePage /></RequirePermission>} />
         <Route path="members" element={<RequirePermission permission="memberships:read"><MembersPage /></RequirePermission>} />
         <Route path="roles" element={<RequirePermission permission="roles:read"><RolesPage /></RequirePermission>} />
         <Route path="api-keys" element={<RequirePermission permission="api_keys:create"><ApiKeysPage /></RequirePermission>} />

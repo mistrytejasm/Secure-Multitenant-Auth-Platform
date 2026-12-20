@@ -1,0 +1,50 @@
+{
+  "canteen_niyamo_gu.docx": {
+    "sha256": "e4f98aad54f374414457e780644769cfe71a180ad7eb17760c56a8f4f22d9fed",
+    "bytes": 35593
+  },
+  "contractor_handbook.pdf": {
+    "sha256": "3bb3a263d8ac0dfa84e9682a9cf0eb8ed42a047b57eb6bb500bc13e8ea9a616c",
+    "bytes": 90835
+  },
+  "contrato_proveedores_es.txt": {
+    "sha256": "b1a8c8947c10dfd3e44762e6f841bb32d8fd973fcfbe66267b279b128aa928c0",
+    "bytes": 451
+  },
+  "employee_handbook.pdf": {
+    "sha256": "ed2660d26b672f59ec68a034102375ce9b4d8644f2a2f0dae8a2cd8b7a8b1ae7",
+    "bytes": 111385
+  },
+  "haiso_kitei_ja.txt": {
+    "sha256": "ddcc08f3aab2eefe85c3932fa48ba3d2c036f06831372ab80c6f2dedff99c724",
+    "bytes": 180
+  },
+  "it_security_standard.docx": {
+    "sha256": "8ec5220e8ba88fe729aee898c5a89cae22f99e899dad211f85c1ecc4e64d8007",
+    "bytes": 36090
+  },
+  "onboarding_guide.md": {
+    "sha256": "55ee8e9997074bddb837b0aa1bcc05d40a4720f956b157cbb5022a4fbe30127a",
+    "bytes": 617
+  },
+  "product_faq_zh.html": {
+    "sha256": "d681fcb58c1c29c17ee7716c6c5241fbe0b69a3450f8b67ee6c946f13118ca12",
+    "bytes": 677
+  },
+  "scanned_safety_notice.pdf": {
+    "sha256": "29662784638a0300c6d81d765a33ebcc2eefc6f21d98f174a0bb12c797209d9c",
+    "bytes": 1437866
+  },
+  "vendor_portal_note.md": {
+    "sha256": "d726f0a569f4d3b27e6abfe3fc74e913fda0ab228ddcafee48627a3d8fb58d87",
+    "bytes": 254
+  },
+  "whiteboard_q3_launch.png": {
+    "sha256": "9289b005749e1a51f9d1617b3fa369934a0a6fd74be3cc4100e77098a30a724f",
+    "bytes": 27465
+  },
+  "yatra_niti_hi.docx": {
+    "sha256": "6251d4da569222d9acb4abe2abca5995ac7d9ef9c71c5485c63366d75575de3d",
+    "bytes": 35871
+  }
+}

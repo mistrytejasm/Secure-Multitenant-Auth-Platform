@@ -88,4 +88,7 @@ export const PERMISSION_GROUPS: { group: string; codes: string[] }[] = [
   },
   { group: "Settings", codes: ["settings:read", "settings:update"] },
   { group: "Security", codes: ["audit_logs:read", "api_keys:create", "api_keys:revoke"] },
+  { group: "Knowledge", codes: ["knowledge_bases:read", "knowledge_bases:create", "knowledge_bases:manage", "chat:use"] },
+  { group: "Documents", codes: ["documents:read", "documents:upload", "documents:delete"] },
+  { group: "Usage", codes: ["usage:read"] },
 ];
