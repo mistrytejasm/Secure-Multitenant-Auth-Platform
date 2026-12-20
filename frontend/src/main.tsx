@@ -7,6 +7,7 @@ import App from "./App";
 import { AuthProvider } from "./auth/AuthContext";
 import { ToastProvider } from "./components/ui";
 import "./styles/global.css";
+import "./styles/rag.css";
 
 const queryClient = new QueryClient({
   defaultOptions: {

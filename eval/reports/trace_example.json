@@ -1,0 +1,518 @@
+{
+ "1_register": {
+  "status_code": 201,
+  "item_status": "upload_required",
+  "upload_url_host": "127.0.0.1",
+  "object_key_pattern": "tenants/074c9015-a72b-437e-bf5d-baa3b917bb3c/documents/144e97ec-7989-424a-82c4-1a4d990924f6/original/employee_handbook.pdf"
+ },
+ "2_upload": {
+  "status_code": 200,
+  "bytes": 111385
+ },
+ "3_complete": {
+  "queued": [
+   "144e97ec-7989-424a-82c4-1a4d990924f6"
+  ],
+  "not_uploaded": [],
+  "failed": [],
+  "already_processing": []
+ },
+ "ingest_seconds": 13.48,
+ "document": {
+  "status": "COMPLETED",
+  "language": "en",
+  "languages": {
+   "en": 1.0
+  },
+  "page_count": 2,
+  "chunk_count": 6,
+  "coverage_ratio": 1.0,
+  "embedding_model": "qwen3-embedding:0.6b",
+  "indexed_version": 1
+ },
+ "jobs": [
+  {
+   "stage": "validate",
+   "status": "succeeded",
+   "attempts": 1,
+   "duration_ms": 187,
+   "details": {
+    "sha256": "ed2660d26b672f59ec68a034102375ce9b4d8644f2a2f0dae8a2cd8b7a8b1ae7",
+    "ocr_route": false
+   }
+  },
+  {
+   "stage": "extract",
+   "status": "succeeded",
+   "attempts": 1,
+   "duration_ms": 633,
+   "details": {
+    "blocks": 16,
+    "chars": 4970,
+    "ocr_pages": [],
+    "warnings": [],
+    "normalization": {
+     "dropped_repeated_header_footer_lines": 0,
+     "dropped_duplicate_paragraphs": 0,
+     "empty_pages": []
+    }
+   }
+  },
+  {
+   "stage": "chunk",
+   "status": "succeeded",
+   "attempts": 1,
+   "duration_ms": 173,
+   "details": {
+    "chunks": 6,
+    "coverage_ratio": 1.0,
+    "strategy": "structure",
+    "tokens": 1048,
+    "max_tokens": 265
+   }
+  },
+  {
+   "stage": "embed",
+   "status": "succeeded",
+   "attempts": 1,
+   "duration_ms": 7373,
+   "details": {
+    "chunks": 6,
+    "input_tokens": 1173,
+    "model": "qwen3-embedding:0.6b",
+    "dimensions": 1024
+   }
+  },
+  {
+   "stage": "index",
+   "status": "succeeded",
+   "attempts": 1,
+   "duration_ms": 228,
+   "details": {
+    "points": 6
+   }
+  }
+ ],
+ "chunks": [
+  {
+   "ordinal": 0,
+   "token_count": 93,
+   "page_start": 1,
+   "page_end": 1,
+   "section": "Northwind Analytics Employee Handbook",
+   "block_types": [
+    "heading",
+    "paragraph"
+   ],
+   "language": "en",
+   "preview": "# Northwind Analytics Employee Handbook\n\nVersion 7.2, eﬀective 1 January 2026. This section applies to all permanent employees of\nNorthwind Analytics GmbH in every oﬃce. Managers are responsible for explaining these rules\nto new team members during onboarding,"
+  },
+  {
+   "ordinal": 1,
+   "token_count": 223,
+   "page_start": 1,
+   "page_end": 1,
+   "section": "Northwind Analytics Employee Handbook > 1. Working Hours",
+   "block_types": [
+    "heading",
+    "paragraph"
+   ],
+   "language": "en",
+   "preview": "## 1. Working Hours\n\nThe standard working week is 40 hours. Core collaboration hours are 10:00 to 16:00 local\ntime, and meetings should be scheduled inside these hours. This section applies to all\npermanent employees of Northwind Analytics GmbH in every oﬃce. "
+  },
+  {
+   "ordinal": 2,
+   "token_count": 265,
+   "page_start": 1,
+   "page_end": 1,
+   "section": "Northwind Analytics Employee Handbook > 2. Leave",
+   "block_types": [
+    "heading",
+    "paragraph",
+    "table"
+   ],
+   "language": "en",
+   "preview": "## 2. Leave\n\nThis section applies to all permanent employees of Northwind Analytics GmbH in every oﬃce.\nManagers are responsible for explaining these rules to new team members during onboarding,\nand questions should be raised with the People Operations team be"
+  },
+  {
+   "ordinal": 3,
+   "token_count": 114,
+   "page_start": 2,
+   "page_end": 2,
+   "section": "Northwind Analytics Employee Handbook > 3. Remote Work",
+   "block_types": [
+    "heading",
+    "paragraph"
+   ],
+   "language": "en",
+   "preview": "## 3. Remote Work\n\nEmployees may work remotely up to 3 days per week with their manager's agreement. A\nhome-oﬃce equipment stipend of 450 EUR is paid once every three years. This section\napplies to all permanent employees of Northwind Analytics GmbH in every o"
+  },
+  {
+   "ordinal": 4,
+   "token_count": 119,
+   "page_start": 2,
+   "page_end": 2,
+   "section": "Northwind Analytics Employee Handbook > 4. Expenses",
+   "block_types": [
+    "heading",
+    "paragraph"
+   ],
+   "language": "en",
+   "preview": "## 4. Expenses\n\nExpense claims must be submitted within 30 days of the expense, and receipts are required\nfor any item above 25 EUR. Business use of a private car is reimbursed at 0.30 EUR per km.\nThis section applies to all permanent employees of Northwind An"
+  },
+  {
+   "ordinal": 5,
+   "token_count": 234,
+   "page_start": 2,
+   "page_end": 2,
+   "section": "Northwind Analytics Employee Handbook > 5. Code of Conduct",
+   "block_types": [
+    "heading",
+    "paragraph"
+   ],
+   "language": "en",
+   "preview": "## 5. Code of Conduct\n\nGifts or hospitality worth more than 50 EUR must be declared to the Compliance Oﬃce within\none week. This section applies to all permanent employees of Northwind Analytics GmbH in\nevery oﬃce. Managers are responsible for explaining these"
+  }
+ ],
+ "doc_usage": {
+  "document_id": "144e97ec-7989-424a-82c4-1a4d990924f6",
+  "filename": "employee_handbook.pdf",
+  "chunk_count": 6,
+  "totals": {
+   "input_tokens": 1173,
+   "output_tokens": 0,
+   "total_tokens": 1173,
+   "cost_usd": 0.0,
+   "calls": 1
+  },
+  "by_operation": {
+   "embed_document": {
+    "input_tokens": 1173,
+    "output_tokens": 0,
+    "calls": 1,
+    "models": [
+     "ollama:qwen3-embedding:0.6b"
+    ]
+   }
+  }
+ },
+ "search": {
+  "dense": {
+   "timings_ms": {
+    "embed_query": 1.5,
+    "vector_search": 6.4,
+    "fusion": 0.0,
+    "authorize": 4.7,
+    "dedupe": 0.0,
+    "select": 0.0
+   },
+   "counts": {
+    "dense": 6,
+    "sparse": 0,
+    "fused": 6,
+    "authorized": 6,
+    "deduped": 6,
+    "final": 3
+   },
+   "usage": {
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "total_tokens": 0,
+    "by_operation": {
+     "embed_query": {
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "provider": "ollama",
+      "model": "qwen3-embedding:0.6b"
+     }
+    }
+   },
+   "top": [
+    {
+     "section": "Northwind Analytics Employee Handbook > 2. Leave",
+     "scores": {
+      "dense": 0.58618146,
+      "sparse": null,
+      "rrf": 0.016393,
+      "rerank": null
+     },
+     "snippet": "## 2. Leave\n\nThis section applies to all permanent employees of Northwind Analytics GmbH in every oﬃce.\nManagers are res"
+    },
+    {
+     "section": "Northwind Analytics Employee Handbook > 3. Remote Work",
+     "scores": {
+      "dense": 0.43388337,
+      "sparse": null,
+      "rrf": 0.016129,
+      "rerank": null
+     },
+     "snippet": "## 3. Remote Work\n\nEmployees may work remotely up to 3 days per week with their manager's agreement. A\nhome-oﬃce equipme"
+    },
+    {
+     "section": "Northwind Analytics Employee Handbook > 4. Expenses",
+     "scores": {
+      "dense": 0.37746522,
+      "sparse": null,
+      "rrf": 0.015873,
+      "rerank": null
+     },
+     "snippet": "## 4. Expenses\n\nExpense claims must be submitted within 30 days of the expense, and receipts are required\nfor any item a"
+    }
+   ]
+  },
+  "sparse": {
+   "timings_ms": {
+    "vector_search": 7.7,
+    "fusion": 0.0,
+    "authorize": 4.7,
+    "dedupe": 0.0,
+    "select": 0.0
+   },
+   "counts": {
+    "dense": 0,
+    "sparse": 4,
+    "fused": 4,
+    "authorized": 4,
+    "deduped": 4,
+    "final": 3
+   },
+   "usage": {
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "total_tokens": 0,
+    "by_operation": {}
+   },
+   "top": [
+    {
+     "section": "Northwind Analytics Employee Handbook > 1. Working Hours",
+     "scores": {
+      "dense": null,
+      "sparse": 3.5196438,
+      "rrf": 0.016393,
+      "rerank": null
+     },
+     "snippet": "## 1. Working Hours\n\nThe standard working week is 40 hours. Core collaboration hours are 10:00 to 16:00 local\ntime, and "
+    },
+    {
+     "section": "Northwind Analytics Employee Handbook > 2. Leave",
+     "scores": {
+      "dense": null,
+      "sparse": 3.07096,
+      "rrf": 0.016129,
+      "rerank": null
+     },
+     "snippet": "## 2. Leave\n\nThis section applies to all permanent employees of Northwind Analytics GmbH in every oﬃce.\nManagers are res"
+    },
+    {
+     "section": "Northwind Analytics Employee Handbook > 3. Remote Work",
+     "scores": {
+      "dense": null,
+      "sparse": 2.234608,
+      "rrf": 0.015873,
+      "rerank": null
+     },
+     "snippet": "## 3. Remote Work\n\nEmployees may work remotely up to 3 days per week with their manager's agreement. A\nhome-oﬃce equipme"
+    }
+   ]
+  },
+  "hybrid": {
+   "timings_ms": {
+    "embed_query": 1.8,
+    "vector_search": 10.3,
+    "fusion": 0.0,
+    "authorize": 4.2,
+    "dedupe": 0.0,
+    "select": 0.0
+   },
+   "counts": {
+    "dense": 6,
+    "sparse": 4,
+    "fused": 6,
+    "authorized": 6,
+    "deduped": 6,
+    "final": 3
+   },
+   "usage": {
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "total_tokens": 0,
+    "by_operation": {
+     "embed_query": {
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "provider": "ollama",
+      "model": "qwen3-embedding:0.6b"
+     }
+    }
+   },
+   "top": [
+    {
+     "section": "Northwind Analytics Employee Handbook > 2. Leave",
+     "scores": {
+      "dense": 0.58618146,
+      "sparse": 3.07096,
+      "rrf": 0.032522,
+      "rerank": null
+     },
+     "snippet": "## 2. Leave\n\nThis section applies to all permanent employees of Northwind Analytics GmbH in every oﬃce.\nManagers are res"
+    },
+    {
+     "section": "Northwind Analytics Employee Handbook > 1. Working Hours",
+     "scores": {
+      "dense": 0.35798883,
+      "sparse": 3.5196438,
+      "rrf": 0.032018,
+      "rerank": null
+     },
+     "snippet": "## 1. Working Hours\n\nThe standard working week is 40 hours. Core collaboration hours are 10:00 to 16:00 local\ntime, and "
+    },
+    {
+     "section": "Northwind Analytics Employee Handbook > 3. Remote Work",
+     "scores": {
+      "dense": 0.43388337,
+      "sparse": 2.234608,
+      "rrf": 0.032002,
+      "rerank": null
+     },
+     "snippet": "## 3. Remote Work\n\nEmployees may work remotely up to 3 days per week with their manager's agreement. A\nhome-oﬃce equipme"
+    }
+   ]
+  },
+  "hybrid+rerank": {
+   "timings_ms": {
+    "embed_query": 2.4,
+    "vector_search": 11.0,
+    "fusion": 0.0,
+    "authorize": 5.9,
+    "dedupe": 0.0,
+    "rerank": 6111.2,
+    "select": 0.0
+   },
+   "counts": {
+    "dense": 6,
+    "sparse": 4,
+    "fused": 6,
+    "authorized": 6,
+    "deduped": 6,
+    "final": 3
+   },
+   "usage": {
+    "input_tokens": 1647,
+    "output_tokens": 0,
+    "total_tokens": 1647,
+    "by_operation": {
+     "embed_query": {
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "provider": "ollama",
+      "model": "qwen3-embedding:0.6b"
+     },
+     "rerank": {
+      "input_tokens": 1647,
+      "output_tokens": 0,
+      "provider": "llamacpp",
+      "model": "ggml-org/Qwen3-Reranker-0.6B-Q8_0-GGUF"
+     }
+    }
+   },
+   "top": [
+    {
+     "section": "Northwind Analytics Employee Handbook > 2. Leave",
+     "scores": {
+      "dense": 0.58618146,
+      "sparse": 3.07096,
+      "rrf": 0.032522,
+      "rerank": 0.874249
+     },
+     "snippet": "## 2. Leave\n\nThis section applies to all permanent employees of Northwind Analytics GmbH in every oﬃce.\nManagers are res"
+    },
+    {
+     "section": "Northwind Analytics Employee Handbook > 3. Remote Work",
+     "scores": {
+      "dense": 0.43388337,
+      "sparse": 2.234608,
+      "rrf": 0.032002,
+      "rerank": 0.003037
+     },
+     "snippet": "## 3. Remote Work\n\nEmployees may work remotely up to 3 days per week with their manager's agreement. A\nhome-oﬃce equipme"
+    },
+    {
+     "section": "Northwind Analytics Employee Handbook > 4. Expenses",
+     "scores": {
+      "dense": 0.37746522,
+      "sparse": 2.2157085,
+      "rrf": 0.031498,
+      "rerank": 0.00097
+     },
+     "snippet": "## 4. Expenses\n\nExpense claims must be submitted within 30 days of the expense, and receipts are required\nfor any item a"
+    }
+   ]
+  }
+ },
+ "chat": {
+  "seconds": 24.42,
+  "answer": "You are entitled to 5 days of bereavement leave for the loss of a close family member, which includes grandparents [1].",
+  "grounding_status": "supported",
+  "provider": "ollama",
+  "model": "qwen3.5:4b",
+  "citations": [
+   {
+    "marker": 1,
+    "chunk_id": "5b855d19-a3aa-5461-b2f6-787c7b3bc344",
+    "document_id": "144e97ec-7989-424a-82c4-1a4d990924f6",
+    "document_name": "employee_handbook.pdf",
+    "page_start": 1,
+    "page_end": 1,
+    "section": "Northwind Analytics Employee Handbook > 2. Leave",
+    "score": 0.874249
+   }
+  ],
+  "usage": {
+   "input_tokens": 3210,
+   "output_tokens": 28,
+   "total_tokens": 3238,
+   "by_operation": {
+    "embed_query": {
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "provider": "ollama",
+     "model": "qwen3-embedding:0.6b"
+    },
+    "rerank": {
+     "input_tokens": 1647,
+     "output_tokens": 0,
+     "provider": "llamacpp",
+     "model": "ggml-org/Qwen3-Reranker-0.6B-Q8_0-GGUF"
+    },
+    "llm_answer": {
+     "input_tokens": 1563,
+     "output_tokens": 28,
+     "provider": "ollama",
+     "model": "qwen3.5:4b"
+    }
+   }
+  },
+  "retrieval": {
+   "timings_ms": {
+    "embed_query": 1.8,
+    "vector_search": 10.4,
+    "fusion": 0.0,
+    "authorize": 9.4,
+    "dedupe": 0.0,
+    "rerank": 5433.2,
+    "select": 0.0,
+    "parent_expansion": 4.8
+   },
+   "counts": {
+    "dense": 6,
+    "sparse": 4,
+    "fused": 6,
+    "authorized": 6,
+    "deduped": 6,
+    "final": 6
+   },
+   "evidence_score": 0.874249
+  },
+  "rewritten_query": null
+ }
+}

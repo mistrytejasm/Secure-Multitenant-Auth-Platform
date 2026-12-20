@@ -40,6 +40,17 @@ os.environ.update(
         "EMAIL_BACKEND": "memory",
         "REFRESH_REUSE_GRACE_SECONDS": "0",
         "JWT_SECRET_KEY": os.environ.get("JWT_SECRET_KEY", "test-secret-key-that-is-long-enough-1234567890"),
+        # RAG infrastructure: real services, isolated namespaces (never the dev bucket/collection).
+        "S3_BUCKET": "rag-test-documents",
+        "QDRANT_COLLECTION_PREFIX": "test_rag_chunks",
+        # Deterministic test embedder (clearly separated; refused outside APP_ENV=test).
+        # Real-model tests opt in with RAG_REAL_MODELS=1.
+        "EMBEDDING_PROVIDER": os.environ.get("TEST_EMBEDDING_PROVIDER", "hash"),
+        "RERANKER_PROVIDER": os.environ.get("TEST_RERANKER_PROVIDER", "none"),
+        "OTEL_ENABLED": "false",
+        "FAULT_INJECTION_ENABLED": "true",  # failure tests arm faults via Redis
+        "TASK_MAX_RETRIES": "3",
+        "LOG_FORMAT": "text",
     }
 )
 
@@ -95,11 +106,27 @@ async def _clean_state(redis_client, admin_engine):
     yield
 
 
+@pytest.fixture(scope="session")
+async def resources(redis_client):
+    """Shared clients (Qdrant, MinIO, embedder, LLM router...). httpx's
+    ASGITransport does not run the app lifespan, so tests build them here."""
+    from app.core.resources import build_resources, close_resources
+
+    res = build_resources(redis_client)
+    await res.store.ensure_collection()
+    import asyncio
+
+    await asyncio.to_thread(res.storage.ensure_bucket)
+    yield res
+    await close_resources(res, close_redis=False)
+
+
 @pytest.fixture
-async def client(redis_client):
+async def client(redis_client, resources):
     from app.main import app
 
     app.state.redis = redis_client
+    app.state.resources = resources
     transport = httpx.ASGITransport(app=app, client=("203.0.113.10", 50000))
     async with httpx.AsyncClient(transport=transport, base_url="http://testserver") as c:
         yield c

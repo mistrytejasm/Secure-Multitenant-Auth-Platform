@@ -27,26 +27,19 @@ import uuid
 from collections.abc import AsyncGenerator
 
 from sqlalchemy import event, text
-from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
+from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.orm import Session
+from sqlalchemy.pool import NullPool
 
 from app.core.config import settings
-
-engine = create_async_engine(
-    settings.DATABASE_URL,
-    echo=settings.DEBUG,
-    pool_pre_ping=True,
-    pool_size=10,
-    max_overflow=20,
-)
 
 _APP_ROLE = settings.DB_APP_ROLE.strip()
 if _APP_ROLE and not _APP_ROLE.replace("_", "").isalnum():  # defensive: identifier is interpolated
     raise ValueError("DB_APP_ROLE must be a simple identifier")
 
 
-@event.listens_for(engine.sync_engine, "connect")
 def _set_app_role(dbapi_connection, _record) -> None:  # pragma: no cover - exercised at runtime
+    """Switch every new physical connection to the non-superuser app role."""
     if not _APP_ROLE:
         return
 
@@ -56,6 +49,37 @@ def _set_app_role(dbapi_connection, _record) -> None:  # pragma: no cover - exer
             await conn.execute(f'SET ROLE "{_APP_ROLE}"')
 
     dbapi_connection.run_async(_apply)
+
+
+def make_engine(pooled: bool = True) -> AsyncEngine:
+    """Create an async engine with the RLS role hook attached.
+
+    Args:
+        pooled: ``True`` for the long-lived API process (QueuePool sized from
+            settings). ``False`` for Celery workers, which run each task in a
+            fresh event loop via ``asyncio.run`` - asyncpg connections are bound
+            to the loop that created them, so pooling across tasks would break.
+
+    Pool sizing: ``DB_POOL_SIZE`` steady connections + ``DB_MAX_OVERFLOW``
+    burst; a request waits at most ``DB_POOL_TIMEOUT_SECONDS`` for a
+    connection, then fails fast instead of hanging (pool exhaustion).
+    """
+    if pooled:
+        new_engine = create_async_engine(
+            settings.DATABASE_URL,
+            echo=settings.DEBUG,
+            pool_pre_ping=True,
+            pool_size=settings.DB_POOL_SIZE,
+            max_overflow=settings.DB_MAX_OVERFLOW,
+            pool_timeout=settings.DB_POOL_TIMEOUT_SECONDS,
+        )
+    else:
+        new_engine = create_async_engine(settings.DATABASE_URL, poolclass=NullPool)
+    event.listen(new_engine.sync_engine, "connect", _set_app_role)
+    return new_engine
+
+
+engine = make_engine(pooled=True)
 
 
 class RLSSession(Session):
@@ -75,13 +99,18 @@ def _apply_rls_context(session: Session, _transaction, connection) -> None:
     )
 
 
-AsyncSessionLocal = async_sessionmaker(
-    bind=engine,
-    class_=AsyncSession,
-    sync_session_class=RLSSession,
-    expire_on_commit=False,
-    autoflush=False,
-)
+def make_session_factory(bind: AsyncEngine) -> async_sessionmaker[AsyncSession]:
+    """Session factory whose sessions carry RLS context (see module docstring)."""
+    return async_sessionmaker(
+        bind=bind,
+        class_=AsyncSession,
+        sync_session_class=RLSSession,
+        expire_on_commit=False,
+        autoflush=False,
+    )
+
+
+AsyncSessionLocal = make_session_factory(engine)
 
 
 async def _apply_now(db: AsyncSession) -> None:
@@ -112,5 +141,10 @@ async def set_system_context(db: AsyncSession) -> None:
 
 
 async def get_db() -> AsyncGenerator[AsyncSession, None]:
+    """FastAPI dependency: one session per request, always closed afterwards.
+
+    The ``async with`` guarantees the connection returns to the pool even when
+    the endpoint raises, which is what prevents pool leaks.
+    """
     async with AsyncSessionLocal() as session:
         yield session

@@ -1,12 +1,16 @@
 import {
+  BarChart3,
   Building2,
   Check,
   ChevronsUpDown,
   KeyRound,
   LayoutDashboard,
+  Library,
   LogOut,
   Menu,
+  MessageSquare,
   ScrollText,
+  Search,
   Settings,
   ShieldCheck,
   ShieldHalf,
@@ -23,7 +27,16 @@ import { BrandMark } from "./AuthLayout";
 type NavItem = { to: string; label: string; icon: LucideIcon; permission?: string };
 
 const NAV: { section: string; items: NavItem[] }[] = [
-  { section: "Workspace", items: [{ to: "/app", label: "Overview", icon: LayoutDashboard }] },
+  {
+    section: "Workspace",
+    items: [
+      { to: "/app", label: "Overview", icon: LayoutDashboard },
+      { to: "/app/chat", label: "Ask", icon: MessageSquare, permission: "chat:use" },
+      { to: "/app/knowledge-bases", label: "Knowledge bases", icon: Library, permission: "knowledge_bases:read" },
+      { to: "/app/search", label: "Search", icon: Search, permission: "chat:use" },
+      { to: "/app/usage", label: "Usage", icon: BarChart3, permission: "usage:read" },
+    ],
+  },
   {
     section: "Administration",
     items: [

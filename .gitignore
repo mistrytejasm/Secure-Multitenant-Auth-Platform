@@ -10,6 +10,11 @@ htmlcov/
 .idea/
 .vscode/
 
-.DS_Store.ruff_cache/
+.DS_Store
+.ruff_cache/
 .env.*
 !.env.example
+backups/
+
+# downloaded model/tokenizer files (re-fetched automatically)
+backend/.cache/
